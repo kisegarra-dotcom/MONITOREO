@@ -1,21 +1,114 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title> Blank </ion-title>
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Monitoreo Ambiental</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
-    </ion-toolbar>
-  </ion-header>
-
-  <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>
-      Start with Ionic
-      <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a>
-    </p>
+<ion-content class="ion-padding">
+  <div class="section-block">
+    <h2 class="section-title">Ubicaciones predefinidas</h2>
+    <ion-grid class="ion-no-padding">
+      <ion-row>
+        @for (loc of presetLocations; track loc.name) {
+          <ion-col size="12" size-sm="4">
+            <ion-button
+              expand="block"
+              [fill]="selectedLocationName === loc.name ? 'solid' : 'outline'"
+              (click)="selectPreset(loc)"
+            >
+              {{ loc.name }}
+            </ion-button>
+          </ion-col>
+        }
+      </ion-row>
+    </ion-grid>
   </div>
+
+  <ion-card class="telemetry-card">
+    <ion-card-header>
+      <ion-card-title>Coordenadas manuales</ion-card-title>
+      <ion-card-subtitle>Ingresa latitud y longitud</ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-grid class="ion-no-padding">
+        <ion-row>
+          <ion-col size="12" size-sm="6">
+            <ion-input
+              label="Latitud"
+              label-placement="floating"
+              fill="outline"
+              type="number"
+              [value]="latitudeInput"
+              (ionInput)="latitudeInput = $event.detail.value !== '' && $event.detail.value !== null && $event.detail.value !== undefined ? +$event.detail.value : null"
+            ></ion-input>
+          </ion-col>
+          <ion-col size="12" size-sm="6">
+            <ion-input
+              label="Longitud"
+              label-placement="floating"
+              fill="outline"
+              type="number"
+              [value]="longitudeInput"
+              (ionInput)="longitudeInput = $event.detail.value !== '' && $event.detail.value !== null && $event.detail.value !== undefined ? +$event.detail.value : null"
+            ></ion-input>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+
+      <ion-button class="ion-margin-top" expand="block" (click)="onManualSearch()">
+        CONSULTAR TELEMETRÍA
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  @if (loading) {
+    <div class="ion-text-center ion-padding">
+      <ion-spinner></ion-spinner>
+    </div>
+  }
+
+  @if (errorMsg) {
+    <div class="error-box">
+      <ion-text color="danger">{{ errorMsg }}</ion-text>
+    </div>
+  }
+
+  @if (weatherData && !loading) {
+    <div class="realtime-box">
+      <div class="realtime-header">
+        <div class="realtime-title">Variables en tiempo real</div>
+        <div class="realtime-coords">
+          Lat: {{ weatherData.latitude }} | Lon: {{ weatherData.longitude }}
+        </div>
+      </div>
+
+      <div class="realtime-metrics">
+        <ion-grid>
+          <ion-row class="ion-text-center">
+            <ion-col size="12" size-sm="4">
+              <div class="metric-label">Temperatura</div>
+              <div class="metric-value">
+                {{ weatherData.current?.temperature_2m }}
+                {{ weatherData.current_units?.temperature_2m }}
+              </div>
+            </ion-col>
+            <ion-col size="12" size-sm="4">
+              <div class="metric-label">Humedad relativa</div>
+              <div class="metric-value">
+                {{ weatherData.current?.relative_humidity_2m }}
+                {{ weatherData.current_units?.relative_humidity_2m }}
+              </div>
+            </ion-col>
+            <ion-col size="12" size-sm="4">
+              <div class="metric-label">Velocidad del viento</div>
+              <div class="metric-value">
+                {{ weatherData.current?.wind_speed_10m }}
+                {{ weatherData.current_units?.wind_speed_10m }}
+              </div>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </div>
+    </div>
+  }
 </ion-content>
